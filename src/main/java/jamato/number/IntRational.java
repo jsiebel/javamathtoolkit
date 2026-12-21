@@ -8,9 +8,9 @@ import jamato.algebra.GCD;
 import jamato.algebra.Ring;
 
 /**
- * An immutable rational number with integer numerator and denominator. The numerator and denominator are reduced, the
- * numerator is never negative. In case of an overflow of the numerator or denominator in the result of an operation,
- * the result is approximated.
+ * An immutable rational number with an integer numerator and denominator. The numerator and denominator are reduced,
+ * the numerator is never negative. In case of an overflow of the numerator or denominator in the result of an
+ * operation, the result is approximated.
  * <p>
  * Operations on the special values {@link #POSITIVE_INFINITY}, {@link #NEGATIVE_INFINITY} and {@link #NAN} behave like
  * their equivalents in the {@link Double} class.
@@ -61,7 +61,8 @@ public class IntRational extends Number implements Ring<IntRational>, Comparable
 	 * @param numerator the numerator
 	 */
 	public IntRational(int numerator) {
-		this(numerator, 1);
+		this.numerator = numerator;
+		this.denominator = 1;
 	}
 	
 	protected IntRational(int numerator, int denominator, int gcd) {
@@ -79,7 +80,7 @@ public class IntRational extends Number implements Ring<IntRational>, Comparable
 	
 	/**
 	 * Creates an IntRational from a long numerator and denominator. If either is not in integer range, the result is
-	 * approximated. The nomiator and the denominator must be coprime.
+	 * approximated. The numerator and the denominator must be coprime.
 	 * 
 	 * @param numerator the numerator
 	 * @param denominator the denominator
@@ -397,7 +398,7 @@ public class IntRational extends Number implements Ring<IntRational>, Comparable
 	 * <li>If this positive infinity, the result is {@code Integer.MAX_VALUE}.
 	 * </ul>
 	 * 
-	 * @return the rounded number as a {@link BigInteger}
+	 * @return the rounded number as an int
 	 */
 	public int round() {
 		return round(RoundingMode.HALF_UP);
@@ -497,8 +498,7 @@ public class IntRational extends Number implements Ring<IntRational>, Comparable
 	public boolean equals(Object obj) {
 		if (obj == this) {
 			return true;
-		} else if (obj instanceof IntRational) {
-			IntRational intRational = (IntRational) obj;
+		}else if (obj instanceof IntRational intRational){
 			return numerator == intRational.numerator && denominator == intRational.denominator;
 		} else {
 			return false;
@@ -535,6 +535,15 @@ public class IntRational extends Number implements Ring<IntRational>, Comparable
 		return intValue();
 	}
 	
+	/**
+	 * Converts this {@code IntRational} to a {@link BigRational} with the same value.
+	 *
+	 * @return a {@link BigRational} with the same value as this {@code IntRational}
+	 */
+	public BigRational toBigRational(){
+		return new BigRational(BigInteger.valueOf(numerator), BigInteger.valueOf(denominator), BigInteger.ONE);
+	}
+	
 	@Override
 	public int compareTo(IntRational o) {
 		if (this.equals(o)) {
@@ -546,9 +555,9 @@ public class IntRational extends Number implements Ring<IntRational>, Comparable
 		} else if (o.isNaN()) {
 			return -1;
 		} else if (isFinite()) {
-			return -o.numerator;
+			return -o.signum();
 		} else {
-			return numerator;
+			return signum();
 		}
 	}
 	

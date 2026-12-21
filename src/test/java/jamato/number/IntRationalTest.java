@@ -6,7 +6,7 @@ import static jamato.number.IntRational.ONE;
 import static jamato.number.IntRational.POSITIVE_INFINITY;
 import static jamato.number.IntRational.ZERO;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 import java.math.RoundingMode;
 import java.util.stream.Stream;
@@ -15,15 +15,15 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
-class IntRationalTest {
+class IntRationalTest{
 	
 	@ParameterizedTest
 	@MethodSource
-	void testDoubleConstructor(double value, IntRational result) {
+	void testDoubleConstructor(double value, IntRational result){
 		assertEquals(result, new IntRational(value));
 	}
 	
-	static Stream<Arguments> testDoubleConstructor() {
+	static Stream<Arguments> testDoubleConstructor(){
 		return Stream.of(
 				Arguments.of(0.0, new IntRational(0, 1)),
 				Arguments.of(1.0, new IntRational(1, 1)),
@@ -54,11 +54,11 @@ class IntRationalTest {
 	
 	@ParameterizedTest
 	@MethodSource
-	void testDoubleConstructorByDoubleValue(double value, double result) {
+	void testDoubleConstructorByDoubleValue(double value, double result){
 		assertEquals(result, new IntRational(value).doubleValue(), 1e-9);
 	}
 	
-	static Stream<Arguments> testDoubleConstructorByDoubleValue() {
+	static Stream<Arguments> testDoubleConstructorByDoubleValue(){
 		double phi = Math.sqrt(5) / 2 + 0.5;
 		return Stream.of(
 				Arguments.of(Math.PI, Math.PI),
@@ -68,27 +68,28 @@ class IntRationalTest {
 	
 	@ParameterizedTest
 	@MethodSource
-	void testNegate(IntRational value, IntRational result) {
+	void testNegate(IntRational value, IntRational result){
 		assertEquals(result, value.negate());
 	}
 	
-	static Stream<Arguments> testNegate() {
+	static Stream<Arguments> testNegate(){
 		return Stream.of(
 				Arguments.of(new IntRational(-34, 93), new IntRational(34, 93)),
 				Arguments.of(ZERO, ZERO),
 				Arguments.of(NAN, NAN),
 				Arguments.of(new IntRational(Integer.MIN_VALUE), POSITIVE_INFINITY),
+				Arguments.of(new IntRational(Integer.MIN_VALUE, 3), new IntRational(Long.MIN_VALUE / 3 * 2 + 1, 2)),
 				Arguments.of(NEGATIVE_INFINITY, POSITIVE_INFINITY),
 				Arguments.of(POSITIVE_INFINITY, NEGATIVE_INFINITY));
 	}
 	
 	@ParameterizedTest
 	@MethodSource
-	void testIsZero(IntRational value, boolean result) {
+	void testIsZero(IntRational value, boolean result){
 		assertEquals(result, value.isZero());
 	}
 	
-	static Stream<Arguments> testIsZero() {
+	static Stream<Arguments> testIsZero(){
 		return Stream.of(
 				Arguments.of(new IntRational(9922, 112), false),
 				Arguments.of(ZERO, true),
@@ -100,11 +101,11 @@ class IntRationalTest {
 	
 	@ParameterizedTest
 	@MethodSource
-	void testAdd(IntRational summand1, IntRational summand2, IntRational result) {
+	void testAdd(IntRational summand1, IntRational summand2, IntRational result){
 		assertEquals(result, summand1.add(summand2));
 	}
 	
-	static Stream<Arguments> testAdd() {
+	static Stream<Arguments> testAdd(){
 		return Stream.of(
 				Arguments.of(new IntRational(2, 4), new IntRational(2, 8), new IntRational(3, 4)),
 				Arguments.of(new IntRational(0, 1), new IntRational(0, 3400), new IntRational(0, 4)),
@@ -114,17 +115,8 @@ class IntRationalTest {
 				Arguments.of(
 						new IntRational(1, 1_000_000_000 - 1),
 						new IntRational(1, 1_000_000_000 + 1),
-						new IntRational(2, 1_000_000_000)));
-	}
-	
-	@ParameterizedTest
-	@MethodSource
-	void testAddNonFinite(IntRational summand1, IntRational summand2, IntRational result) {
-		assertSame(result, summand1.add(summand2));
-	}
-	
-	static Stream<Arguments> testAddNonFinite() {
-		return Stream.of(
+						new IntRational(2, 1_000_000_000)),
+				
 				Arguments.of(NAN, NAN, NAN),
 				Arguments.of(NAN, NEGATIVE_INFINITY, NAN),
 				Arguments.of(NAN, new IntRational(756), NAN),
@@ -147,11 +139,11 @@ class IntRationalTest {
 	
 	@ParameterizedTest
 	@MethodSource
-	void testAddInt(IntRational summand1, int summand2, IntRational result) {
+	void testAddInt(IntRational summand1, int summand2, IntRational result){
 		assertEquals(result, summand1.add(summand2));
 	}
 	
-	static Stream<Arguments> testAddInt() {
+	static Stream<Arguments> testAddInt(){
 		return Stream.of(
 				Arguments.of(NAN, 17, NAN),
 				Arguments.of(POSITIVE_INFINITY, 217, POSITIVE_INFINITY),
@@ -161,11 +153,11 @@ class IntRationalTest {
 	
 	@ParameterizedTest
 	@MethodSource
-	void testSubtract(IntRational minuend, IntRational subtrahend, IntRational result) {
+	void testSubtract(IntRational minuend, IntRational subtrahend, IntRational result){
 		assertEquals(result, minuend.subtract(subtrahend));
 	}
 	
-	static Stream<Arguments> testSubtract() {
+	static Stream<Arguments> testSubtract(){
 		return Stream.of(
 				Arguments.of(new IntRational(2, 4), new IntRational(2, 8), new IntRational(1, 4)),
 				Arguments.of(new IntRational(0, 1), new IntRational(0, 3400), new IntRational(0, 4)),
@@ -176,17 +168,8 @@ class IntRationalTest {
 						new IntRational(-1, 2_000_000_000 - 1),
 						new IntRational(1, 2_000_000_000 + 1),
 						new IntRational(-2, 2_000_000_000)),
-				Arguments.of(new IntRational(-1_000_000_000), new IntRational(2_000_000_000), NEGATIVE_INFINITY));
-	}
-	
-	@ParameterizedTest
-	@MethodSource
-	void testSubtractNonFinite(IntRational minuend, IntRational subtrahend, IntRational result) {
-		assertSame(result, minuend.subtract(subtrahend));
-	}
-	
-	static Stream<Arguments> testSubtractNonFinite() {
-		return Stream.of(
+				Arguments.of(new IntRational(-1_000_000_000), new IntRational(2_000_000_000), NEGATIVE_INFINITY),
+				
 				Arguments.of(NAN, NAN, NAN),
 				Arguments.of(NAN, NEGATIVE_INFINITY, NAN),
 				Arguments.of(NAN, new IntRational(-220), NAN),
@@ -209,12 +192,13 @@ class IntRationalTest {
 	
 	@ParameterizedTest
 	@MethodSource
-	void testSubtractInt(IntRational minuend, int subtrahend, IntRational result) {
+	void testSubtractInt(IntRational minuend, int subtrahend, IntRational result){
 		assertEquals(result, minuend.subtract(subtrahend));
 	}
 	
-	static Stream<Arguments> testSubtractInt() {
+	static Stream<Arguments> testSubtractInt(){
 		return Stream.of(
+				Arguments.of(new IntRational(23, 3), 10, new IntRational(-7, 3)),
 				Arguments.of(NAN, 17, NAN),
 				Arguments.of(POSITIVE_INFINITY, 217, POSITIVE_INFINITY),
 				Arguments.of(NEGATIVE_INFINITY, 9973, NEGATIVE_INFINITY));
@@ -222,11 +206,11 @@ class IntRationalTest {
 	
 	@ParameterizedTest
 	@MethodSource
-	void testInvert(IntRational value, IntRational result) {
+	void testInvert(IntRational value, IntRational result){
 		assertEquals(result, value.invert());
 	}
 	
-	static Stream<Arguments> testInvert() {
+	static Stream<Arguments> testInvert(){
 		return Stream.of(
 				Arguments.of(new IntRational(557, 26), new IntRational(26, 557)),
 				Arguments.of(ZERO, POSITIVE_INFINITY),
@@ -237,11 +221,11 @@ class IntRationalTest {
 	
 	@ParameterizedTest
 	@MethodSource
-	void testIsOne(IntRational value, boolean result) {
+	void testIsOne(IntRational value, boolean result){
 		assertEquals(result, value.isOne());
 	}
 	
-	static Stream<Arguments> testIsOne() {
+	static Stream<Arguments> testIsOne(){
 		return Stream.of(
 				Arguments.of(new IntRational(992, 1012), false),
 				Arguments.of(ZERO, false),
@@ -253,28 +237,45 @@ class IntRationalTest {
 	
 	@ParameterizedTest
 	@MethodSource
-	void testMultiply(IntRational factor1, IntRational factor2, IntRational result) {
+	void testMultiply(IntRational factor1, IntRational factor2, IntRational result){
 		assertEquals(result, factor1.multiply(factor2));
 	}
 	
-	static Stream<Arguments> testMultiply() {
+	static Stream<Arguments> testMultiply(){
 		return Stream.of(
 				Arguments.of(new IntRational(3, 8), new IntRational(4, 6), new IntRational(1, 4)),
-				Arguments.of(NAN, ONE, NAN),
+				
+				Arguments.of(NAN, NAN, NAN),
+				Arguments.of(NAN, NEGATIVE_INFINITY, NAN),
+				Arguments.of(NAN, ZERO, NAN),
+				Arguments.of(NAN, new IntRational(-320), NAN),
+				Arguments.of(NAN, POSITIVE_INFINITY, NAN),
+				
+				Arguments.of(NEGATIVE_INFINITY, NAN, NAN),
+				Arguments.of(NEGATIVE_INFINITY, NEGATIVE_INFINITY, POSITIVE_INFINITY),
+				Arguments.of(NEGATIVE_INFINITY, ZERO, NAN),
+				Arguments.of(NEGATIVE_INFINITY, new IntRational(321), NEGATIVE_INFINITY),
+				Arguments.of(NEGATIVE_INFINITY, POSITIVE_INFINITY, NEGATIVE_INFINITY),
+				
+				Arguments.of(new IntRational(-322), NAN, NAN),
+				Arguments.of(new IntRational(323), NEGATIVE_INFINITY, NEGATIVE_INFINITY),
+				Arguments.of(new IntRational(324), ZERO, ZERO),
+				Arguments.of(new IntRational(-325), POSITIVE_INFINITY, NEGATIVE_INFINITY),
+				
 				Arguments.of(POSITIVE_INFINITY, NAN, NAN),
-				Arguments.of(POSITIVE_INFINITY, ONE, POSITIVE_INFINITY),
-				Arguments.of(POSITIVE_INFINITY, POSITIVE_INFINITY, POSITIVE_INFINITY),
-				Arguments.of(NEGATIVE_INFINITY, ONE, NEGATIVE_INFINITY),
-				Arguments.of(NEGATIVE_INFINITY, NEGATIVE_INFINITY, POSITIVE_INFINITY));
+				Arguments.of(POSITIVE_INFINITY, NEGATIVE_INFINITY, NEGATIVE_INFINITY),
+				Arguments.of(POSITIVE_INFINITY, ZERO, NAN),
+				Arguments.of(POSITIVE_INFINITY, new IntRational(326), POSITIVE_INFINITY),
+				Arguments.of(POSITIVE_INFINITY, POSITIVE_INFINITY, POSITIVE_INFINITY));
 	}
 	
 	@ParameterizedTest
 	@MethodSource
-	void testMultiplyByInt(IntRational factor1, int factor2, IntRational result) {
+	void testMultiplyByInt(IntRational factor1, int factor2, IntRational result){
 		assertEquals(result, factor1.multiply(factor2));
 	}
 	
-	static Stream<Arguments> testMultiplyByInt() {
+	static Stream<Arguments> testMultiplyByInt(){
 		return Stream.of(
 				Arguments.of(new IntRational(4, 8), 0, ZERO),
 				Arguments.of(new IntRational(25, 15), 10, new IntRational(50, 3)),
@@ -286,44 +287,64 @@ class IntRationalTest {
 	
 	@ParameterizedTest
 	@MethodSource
-	void testDivide(IntRational dividend, IntRational divisor, IntRational result) {
+	void testDivide(IntRational dividend, IntRational divisor, IntRational result){
 		assertEquals(result, dividend.divide(divisor));
 	}
 	
-	static Stream<Arguments> testDivide() {
+	static Stream<Arguments> testDivide(){
 		return Stream.of(
 				Arguments.of(new IntRational(3, 8), new IntRational(24, 5), new IntRational(5, 64)),
 				
-				Arguments.of(NAN, ONE, NAN),
-				Arguments.of(POSITIVE_INFINITY, NAN, NAN),
-				Arguments.of(POSITIVE_INFINITY, ONE, POSITIVE_INFINITY),
-				Arguments.of(POSITIVE_INFINITY, POSITIVE_INFINITY, NAN),
-				Arguments.of(NEGATIVE_INFINITY, ONE, NEGATIVE_INFINITY),
+				Arguments.of(NAN, NAN, NAN),
+				Arguments.of(NAN, NEGATIVE_INFINITY, NAN),
+				Arguments.of(NAN, ZERO, NAN),
+				Arguments.of(NAN, new IntRational(-420), NAN),
+				Arguments.of(NAN, POSITIVE_INFINITY, NAN),
+				
+				Arguments.of(NEGATIVE_INFINITY, NAN, NAN),
 				Arguments.of(NEGATIVE_INFINITY, NEGATIVE_INFINITY, NAN),
-				Arguments.of(ONE, NEGATIVE_INFINITY, ZERO));
+				Arguments.of(NEGATIVE_INFINITY, ZERO, NEGATIVE_INFINITY),
+				Arguments.of(NEGATIVE_INFINITY, new IntRational(421), NEGATIVE_INFINITY),
+				Arguments.of(NEGATIVE_INFINITY, POSITIVE_INFINITY, NAN),
+				
+				Arguments.of(new IntRational(-422), NAN, NAN),
+				Arguments.of(new IntRational(423), NEGATIVE_INFINITY, ZERO),
+				Arguments.of(new IntRational(424), ZERO, POSITIVE_INFINITY),
+				Arguments.of(new IntRational(-425), POSITIVE_INFINITY, ZERO),
+				
+				Arguments.of(POSITIVE_INFINITY, NAN, NAN),
+				Arguments.of(POSITIVE_INFINITY, NEGATIVE_INFINITY, NAN),
+				Arguments.of(POSITIVE_INFINITY, ZERO, POSITIVE_INFINITY),
+				Arguments.of(POSITIVE_INFINITY, new IntRational(425), POSITIVE_INFINITY),
+				Arguments.of(POSITIVE_INFINITY, POSITIVE_INFINITY, NAN));
 	}
 	
 	@ParameterizedTest
 	@MethodSource
-	void testDivideByInt(IntRational dividend, int divisor, IntRational result) {
+	void testDivideByInt(IntRational dividend, int divisor, IntRational result){
 		assertEquals(result, dividend.divide(divisor));
 	}
 	
-	static Stream<Arguments> testDivideByInt() {
+	static Stream<Arguments> testDivideByInt(){
 		return Stream.of(
 				Arguments.of(new IntRational(4, 8), 3, new IntRational(1, 6)),
-				Arguments.of(NAN, 5, NAN),
-				Arguments.of(NEGATIVE_INFINITY, -5, POSITIVE_INFINITY),
-				Arguments.of(POSITIVE_INFINITY, -11456, NEGATIVE_INFINITY));
+				
+				Arguments.of(NAN, 4, NAN),
+				Arguments.of(NAN, -5, NAN),
+				Arguments.of(NEGATIVE_INFINITY, 6, NEGATIVE_INFINITY),
+				Arguments.of(NEGATIVE_INFINITY, -7, POSITIVE_INFINITY),
+				
+				Arguments.of(POSITIVE_INFINITY, 8, POSITIVE_INFINITY),
+				Arguments.of(POSITIVE_INFINITY, -9, NEGATIVE_INFINITY));
 	}
 	
 	@ParameterizedTest
 	@MethodSource
-	void testPow(IntRational base, int exponent, IntRational result) {
+	void testPow(IntRational base, int exponent, IntRational result){
 		assertEquals(result, base.pow(exponent));
 	}
 	
-	static Stream<Arguments> testPow() {
+	static Stream<Arguments> testPow(){
 		return Stream.of(
 				Arguments.of(new IntRational(-5, 9), 2, new IntRational(25, 81)),
 				Arguments.of(new IntRational(8, 3), -3, new IntRational(27, 512)),
@@ -338,11 +359,11 @@ class IntRationalTest {
 	
 	@ParameterizedTest
 	@MethodSource
-	void testSignum(IntRational value, int result) {
+	void testSignum(IntRational value, int result){
 		assertEquals(result, value.signum());
 	}
 	
-	static Stream<Arguments> testSignum() {
+	static Stream<Arguments> testSignum(){
 		return Stream.of(
 				Arguments.of(new IntRational(-417, -211), 1),
 				Arguments.of(new IntRational(7190, -44582), -1),
@@ -354,11 +375,11 @@ class IntRationalTest {
 	
 	@ParameterizedTest
 	@MethodSource
-	void testAbsolute(IntRational value, IntRational result) {
+	void testAbsolute(IntRational value, IntRational result){
 		assertEquals(result, value.absolute());
 	}
 	
-	static Stream<Arguments> testAbsolute() {
+	static Stream<Arguments> testAbsolute(){
 		return Stream.of(
 				Arguments.of(new IntRational(319, -12), new IntRational(319, 12)),
 				Arguments.of(new IntRational(320, 13), new IntRational(320, 13)),
@@ -370,11 +391,11 @@ class IntRationalTest {
 	
 	@ParameterizedTest
 	@MethodSource
-	void testRound(IntRational value, RoundingMode roundingMode, int result) {
+	void testRound(IntRational value, RoundingMode roundingMode, int result){
 		assertEquals(result, value.round(roundingMode));
 	}
 	
-	static Stream<Arguments> testRound() {
+	static Stream<Arguments> testRound(){
 		return Stream.of(
 				Arguments.of(new IntRational(0), RoundingMode.HALF_UP, 0),
 				Arguments.of(new IntRational(1000), RoundingMode.HALF_UP, 1000),
@@ -399,16 +420,18 @@ class IntRationalTest {
 				Arguments.of(new IntRational(2.5), RoundingMode.UP, 3),
 				
 				Arguments.of(new IntRational(-3.5), RoundingMode.HALF_EVEN, -4),
-				Arguments.of(NAN, RoundingMode.HALF_EVEN, 0));
+				Arguments.of(NEGATIVE_INFINITY, RoundingMode.HALF_EVEN, Integer.MIN_VALUE),
+				Arguments.of(NAN, RoundingMode.HALF_EVEN, 0),
+				Arguments.of(POSITIVE_INFINITY, RoundingMode.HALF_EVEN, Integer.MAX_VALUE));
 	}
 	
 	@ParameterizedTest
 	@MethodSource
-	void testCeil(IntRational value, int result) {
+	void testCeil(IntRational value, int result){
 		assertEquals(result, value.ceil());
 	}
 	
-	static Stream<Arguments> testCeil() {
+	static Stream<Arguments> testCeil(){
 		return Stream.of(
 				Arguments.of(new IntRational(-6.75), -6),
 				Arguments.of(new IntRational(-2.5), -2),
@@ -417,11 +440,11 @@ class IntRationalTest {
 	
 	@ParameterizedTest
 	@MethodSource
-	void testFloor(IntRational value, int result) {
+	void testFloor(IntRational value, int result){
 		assertEquals(result, value.floor());
 	}
 	
-	static Stream<Arguments> testFloor() {
+	static Stream<Arguments> testFloor(){
 		return Stream.of(
 				Arguments.of(new IntRational(-6.75), -7),
 				Arguments.of(new IntRational(-2.5), -3),
@@ -430,11 +453,11 @@ class IntRationalTest {
 	
 	@ParameterizedTest
 	@MethodSource
-	void testDoubleValue(IntRational value, double result) {
+	void testDoubleValue(IntRational value, double result){
 		assertEquals(result, value.doubleValue(), 1e-9);
 	}
 	
-	static Stream<Arguments> testDoubleValue() {
+	static Stream<Arguments> testDoubleValue(){
 		return Stream.of(
 				Arguments.of(new IntRational(430, 37000), 430.0 / 37000),
 				Arguments.of(NAN, Double.NaN),
@@ -444,11 +467,11 @@ class IntRationalTest {
 	
 	@ParameterizedTest
 	@MethodSource
-	void testFloatValue(IntRational value, float result) {
+	void testFloatValue(IntRational value, float result){
 		assertEquals(result, value.floatValue(), 1e-3);
 	}
 	
-	static Stream<Arguments> testFloatValue() {
+	static Stream<Arguments> testFloatValue(){
 		return Stream.of(
 				Arguments.of(new IntRational(45000, 37), 45000.0f / 37),
 				Arguments.of(NAN, Float.NaN),
@@ -458,11 +481,11 @@ class IntRationalTest {
 	
 	@ParameterizedTest
 	@MethodSource
-	void testIntValue(IntRational value, int result) {
+	void testIntValue(IntRational value, int result){
 		assertEquals(result, value.intValue());
 	}
 	
-	static Stream<Arguments> testIntValue() {
+	static Stream<Arguments> testIntValue(){
 		return Stream.of(
 				Arguments.of(new IntRational(103, 9), 103 / 9),
 				Arguments.of(new IntRational(-7, 101), 0));
@@ -470,11 +493,11 @@ class IntRationalTest {
 	
 	@ParameterizedTest
 	@MethodSource
-	void testLongValue(IntRational value, long result) {
+	void testLongValue(IntRational value, long result){
 		assertEquals(result, value.longValue());
 	}
 	
-	static Stream<Arguments> testLongValue() {
+	static Stream<Arguments> testLongValue(){
 		return Stream.of(
 				Arguments.of(new IntRational(101, 7), 101L / 7),
 				Arguments.of(new IntRational(-7, 101), 0L));
@@ -482,11 +505,26 @@ class IntRationalTest {
 	
 	@ParameterizedTest
 	@MethodSource
-	void testCompareTo(IntRational value1, IntRational value2, int result) {
+	void testToBigRational(IntRational intRational, BigRational expected){
+		assertEquals(expected, intRational.toBigRational());
+	}
+	
+	static Stream<Arguments> testToBigRational(){
+		return Stream.of(
+				Arguments.of(new IntRational(-5, 73), new BigRational(-5, 73)),
+				Arguments.of(IntRational.ZERO, BigRational.ZERO),
+				Arguments.of(IntRational.NAN, BigRational.NAN),
+				Arguments.of(IntRational.POSITIVE_INFINITY, BigRational.POSITIVE_INFINITY),
+				Arguments.of(IntRational.NEGATIVE_INFINITY, BigRational.NEGATIVE_INFINITY));
+	}
+	
+	@ParameterizedTest
+	@MethodSource
+	void testCompareTo(IntRational value1, IntRational value2, int result){
 		assertEquals(result, value1.compareTo(value2));
 	}
 	
-	static Stream<Arguments> testCompareTo() {
+	static Stream<Arguments> testCompareTo(){
 		return Stream.of(
 				Arguments.of(new IntRational(-3, 99), new IntRational(-4, 100), 1),
 				Arguments.of(
@@ -502,5 +540,20 @@ class IntRationalTest {
 				Arguments.of(NAN, NEGATIVE_INFINITY, 1),
 				Arguments.of(POSITIVE_INFINITY, NAN, -1),
 				Arguments.of(POSITIVE_INFINITY, ONE, 1));
+	}
+	
+	@ParameterizedTest
+	@MethodSource
+	void testValueOf(String string, IntRational expected){
+		assertEquals(expected, IntRational.valueOf(string));
+	}
+	
+	static Stream<Arguments> testValueOf(){
+		return Stream.of(
+				arguments("-5", new IntRational(-5)),
+				arguments("93/7", new IntRational(93, 7)),
+				arguments("2/0", IntRational.POSITIVE_INFINITY),
+				arguments("-1/0", IntRational.NEGATIVE_INFINITY),
+				arguments("0/0", IntRational.NAN));
 	}
 }
