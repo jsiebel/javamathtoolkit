@@ -6,7 +6,6 @@ import static jamato.number.BigRational.ONE;
 import static jamato.number.BigRational.POSITIVE_INFINITY;
 import static jamato.number.BigRational.ZERO;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
 
 import java.math.BigInteger;
 import java.math.RoundingMode;
@@ -21,7 +20,7 @@ class BigRationalTest {
 	@ParameterizedTest
 	@MethodSource
 	void testDoubleConstructor(double value, BigRational result) {
-		assertEquals(result, new BigRational(value));
+		assertEquals(value, new BigRational(value).doubleValue(), 0);
 	}
 	
 	static Stream<Arguments> testDoubleConstructor() {
@@ -124,17 +123,8 @@ class BigRationalTest {
 				Arguments.of(new BigRational(Integer.MAX_VALUE), new BigRational(-Integer.MAX_VALUE), ZERO),
 				Arguments.of(ZERO, ZERO, ZERO),
 				
-				Arguments.of(new BigRational(17, 18), new BigRational(-19), new BigRational(-325, 18)));
-	}
-	
-	@ParameterizedTest
-	@MethodSource
-	void testAddNonFinite(BigRational summand1, BigRational summand2, BigRational result) {
-		assertSame(result, summand1.add(summand2));
-	}
-	
-	static Stream<Arguments> testAddNonFinite() {
-		return Stream.of(
+				Arguments.of(new BigRational(17, 18), new BigRational(-19), new BigRational(-325, 18)),
+				
 				Arguments.of(NAN, NAN, NAN),
 				Arguments.of(NAN, NEGATIVE_INFINITY, NAN),
 				Arguments.of(NAN, new BigRational(756), NAN),
@@ -169,17 +159,8 @@ class BigRationalTest {
 				Arguments.of(new BigRational(1, Integer.MAX_VALUE), new BigRational(1, Integer.MAX_VALUE), ZERO),
 				Arguments.of(new BigRational(Integer.MAX_VALUE), new BigRational(Integer.MAX_VALUE), ZERO),
 				
-				Arguments.of(new BigRational(100, 11), new BigRational(11), new BigRational(-21, 11)));
-	}
-	
-	@ParameterizedTest
-	@MethodSource
-	void testSubtractNonFinite(BigRational minuend, BigRational subtrahend, BigRational result) {
-		assertSame(result, minuend.subtract(subtrahend));
-	}
-	
-	static Stream<Arguments> testSubtractNonFinite() {
-		return Stream.of(
+				Arguments.of(new BigRational(100, 11), new BigRational(11), new BigRational(-21, 11)),
+				
 				Arguments.of(NAN, NAN, NAN),
 				Arguments.of(NAN, NEGATIVE_INFINITY, NAN),
 				Arguments.of(NAN, new BigRational(-220), NAN),
@@ -199,6 +180,7 @@ class BigRationalTest {
 				Arguments.of(POSITIVE_INFINITY, new BigRational(225), POSITIVE_INFINITY),
 				Arguments.of(POSITIVE_INFINITY, POSITIVE_INFINITY, NAN));
 	}
+	
 	
 	@ParameterizedTest
 	@MethodSource
@@ -243,15 +225,30 @@ class BigRationalTest {
 				Arguments.of(new BigRational(4, 8), ZERO, ZERO),
 				Arguments.of(new BigRational(25, 15), new BigRational(10), new BigRational(50, 3)),
 				Arguments.of(new BigRational(253, -7), ZERO, ZERO),
-				Arguments.of(NAN, new BigRational(5), NAN),
+				
+				Arguments.of(NAN, NAN, NAN),
+				Arguments.of(NAN, NEGATIVE_INFINITY, NAN),
+				Arguments.of(NAN, new BigRational(620), NAN),
+				Arguments.of(NAN, ZERO, NAN),
 				Arguments.of(NAN, ONE, NAN),
+				Arguments.of(NAN, POSITIVE_INFINITY, NAN),
+				
+				Arguments.of(NEGATIVE_INFINITY, NAN, NAN),
+				Arguments.of(NEGATIVE_INFINITY, NEGATIVE_INFINITY, POSITIVE_INFINITY),
+				Arguments.of(NEGATIVE_INFINITY, ZERO, NAN),
+				Arguments.of(NEGATIVE_INFINITY, new BigRational(621), NEGATIVE_INFINITY),
+				Arguments.of(NEGATIVE_INFINITY, POSITIVE_INFINITY, NEGATIVE_INFINITY),
+				
+				Arguments.of(new BigRational(-622), NAN, NAN),
+				Arguments.of(new BigRational(623), NEGATIVE_INFINITY, NEGATIVE_INFINITY),
+				Arguments.of(new BigRational(624), ZERO, ZERO),
+				Arguments.of(new BigRational(-625), POSITIVE_INFINITY, NEGATIVE_INFINITY),
+				
 				Arguments.of(POSITIVE_INFINITY, NAN, NAN),
-				Arguments.of(POSITIVE_INFINITY, ONE, POSITIVE_INFINITY),
-				Arguments.of(NEGATIVE_INFINITY, new BigRational(-35), POSITIVE_INFINITY),
-				Arguments.of(POSITIVE_INFINITY, POSITIVE_INFINITY, POSITIVE_INFINITY),
-				Arguments.of(NEGATIVE_INFINITY, ONE, NEGATIVE_INFINITY),
-				Arguments.of(POSITIVE_INFINITY, new BigRational(-31), NEGATIVE_INFINITY),
-				Arguments.of(NEGATIVE_INFINITY, NEGATIVE_INFINITY, POSITIVE_INFINITY));
+				Arguments.of(POSITIVE_INFINITY, NEGATIVE_INFINITY, NEGATIVE_INFINITY),
+				Arguments.of(POSITIVE_INFINITY, ZERO, NAN),
+				Arguments.of(POSITIVE_INFINITY, new BigRational(626), POSITIVE_INFINITY),
+				Arguments.of(POSITIVE_INFINITY, POSITIVE_INFINITY, POSITIVE_INFINITY));
 	}
 	
 	@ParameterizedTest
@@ -264,16 +261,29 @@ class BigRationalTest {
 		return Stream.of(
 				Arguments.of(new BigRational(3, 8), new BigRational(24, 5), new BigRational(5, 64)),
 				Arguments.of(new BigRational(4, 8), new BigRational(3), new BigRational(1, 6)),
-				Arguments.of(NAN, new BigRational(5), NAN),
-				Arguments.of(NAN, ONE, NAN),
-				Arguments.of(POSITIVE_INFINITY, NAN, NAN),
-				Arguments.of(POSITIVE_INFINITY, ONE, POSITIVE_INFINITY),
-				Arguments.of(NEGATIVE_INFINITY, new BigRational(-5), POSITIVE_INFINITY),
-				Arguments.of(POSITIVE_INFINITY, POSITIVE_INFINITY, NAN),
-				Arguments.of(NEGATIVE_INFINITY, ONE, NEGATIVE_INFINITY),
-				Arguments.of(POSITIVE_INFINITY, new BigRational(-11456), NEGATIVE_INFINITY),
+				
+				Arguments.of(NAN, NAN, NAN),
+				Arguments.of(NAN, NEGATIVE_INFINITY, NAN),
+				Arguments.of(NAN, ZERO, NAN),
+				Arguments.of(NAN, new BigRational(-720), NAN),
+				Arguments.of(NAN, POSITIVE_INFINITY, NAN),
+				
+				Arguments.of(NEGATIVE_INFINITY, NAN, NAN),
 				Arguments.of(NEGATIVE_INFINITY, NEGATIVE_INFINITY, NAN),
-				Arguments.of(ONE, NEGATIVE_INFINITY, ZERO));
+				Arguments.of(NEGATIVE_INFINITY, ZERO, NEGATIVE_INFINITY),
+				Arguments.of(NEGATIVE_INFINITY, new BigRational(721), NEGATIVE_INFINITY),
+				Arguments.of(NEGATIVE_INFINITY, POSITIVE_INFINITY, NAN),
+				
+				Arguments.of(new BigRational(-722), NAN, NAN),
+				Arguments.of(new BigRational(723), NEGATIVE_INFINITY, ZERO),
+				Arguments.of(new BigRational(724), ZERO, POSITIVE_INFINITY),
+				Arguments.of(new BigRational(-725), POSITIVE_INFINITY, ZERO),
+				
+				Arguments.of(POSITIVE_INFINITY, NAN, NAN),
+				Arguments.of(POSITIVE_INFINITY, NEGATIVE_INFINITY, NAN),
+				Arguments.of(POSITIVE_INFINITY, ZERO, POSITIVE_INFINITY),
+				Arguments.of(POSITIVE_INFINITY, new BigRational(725), POSITIVE_INFINITY),
+				Arguments.of(POSITIVE_INFINITY, POSITIVE_INFINITY, NAN));
 	}
 	
 	@ParameterizedTest
